@@ -52,27 +52,53 @@ If you're running Computronics and have advanced network cards with bigger packe
 
 ## Install
 
-On each machine (central and every node):
+### Online install (machine has an internet card)
 
 ```sh
 wget https://raw.githubusercontent.com/Spirutural/ocnodes/main/install.lua
 install.lua https://raw.githubusercontent.com/Spirutural/ocnodes/main
 ```
 
-Then on each **node**:
+### Offline install via floppy (for nodes without an internet card)
+
+ocnodes is < 10 KB total — fits on any floppy.
+
+**Step 1.** On a machine that *does* have an internet card (e.g. the central machine), insert a blank floppy and find its mount point:
+
+```sh
+ls /mnt/                       # the floppy is one of these dirs
+# e.g. /mnt/abcd1234/
+```
+
+Then build the floppy in one shot:
+
+```sh
+wget https://raw.githubusercontent.com/Spirutural/ocnodes/main/install.lua
+install.lua https://raw.githubusercontent.com/Spirutural/ocnodes/main --to /mnt/abcd1234
+```
+
+The `--to` flag tells `install.lua` to copy files into the target dir in repo-mirror layout instead of installing to system paths. It's now a self-contained floppy.
+
+**Step 2.** Eject. Insert into the node. Run:
+
+```sh
+ls /mnt/                       # find the floppy on this machine
+/mnt/abcd1234/install.lua /mnt/abcd1234
+```
+
+(Local-path mode — `install.lua` detects the non-`http` argument and reads from disk instead of trying to fetch.)
+
+### Start the daemon (on every node)
 
 ```sh
 rc enable ocnoded     # autostart on boot
 rc start ocnoded      # start now
-```
-
-Verify:
-
-```sh
 rc status ocnoded     # should print "running"
 ```
 
-To **update** any machine, re-run the same `install.lua <base-url>` line.
+### Update
+
+Same command as install. URL mode for online machines, floppy for offline ones. Manifest is self-listed, so re-running pulls a fresh `install.lua` along with everything else.
 
 ## Configure aliases (central machine only)
 
